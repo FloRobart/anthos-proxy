@@ -1,0 +1,59 @@
+# Everything Traefik exposes: a service that is not listed here cannot be reached from outside.
+#
+# Traefik reaches each service by its name, on the network of that service. The
+# docker-compose.override.yml of anthos-wrapper connects Traefik to these networks.
+#
+# HTTPS, the certificate, the security headers and the rate limit come from the "websecure"
+# entrypoint. A "tls" key must not be added to a router: Traefik would serve its default
+# certificate instead of the Let's Encrypt one.
+#
+# No router buffers the bodies: the uploads and the streams of music files go through Traefik
+# chunk by chunk. See "Envois et lectures de musique" in the README.
+
+http:
+  routers:
+    anthos-api:
+      rule: "Host(`api.anthos.florobart.fr`)"
+      entryPoints:
+        - websecure
+      service: anthos-api
+
+    # The music files, their covers and the stream tokens. The URLs of the files carry a stream
+    # token (?token=...), which opens every music file of its user for hours: the access log must
+    # never write them. anthos-api logs these requests itself, with the token hidden.
+    # Checked before anthos-api, whose rule is shorter. Like every router, it has its own counter
+    # in the rate limit.
+    anthos-api-streams:
+      rule: "Host(`api.anthos.florobart.fr`) && PathPrefix(`/streams`)"
+      entryPoints:
+        - websecure
+      service: anthos-api
+      observability:
+        accessLogs: false
+
+    anthos-app:
+      rule: "Host(`anthos.florobart.fr`)"
+      entryPoints:
+        - websecure
+      service: anthos-app
+
+  services:
+    anthos-api:
+      loadBalancer:
+        servers:
+          - url: "http://anthos-api:80"
+        # "/" answers as long as the API runs, whatever the state of its database
+        healthCheck:
+          path: /
+          interval: 10s
+          timeout: 5s
+
+    # The image of the application has no Docker healthcheck: this one is the only check
+    anthos-app:
+      loadBalancer:
+        servers:
+          - url: "http://anthos-app:8080"
+        healthCheck:
+          path: /
+          interval: 10s
+          timeout: 5s

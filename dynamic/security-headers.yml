@@ -1,0 +1,23 @@
+# Applied to every route by the "websecure" entrypoint.
+#
+# Traefik overwrites the headers set here. Only the ones with a single sensible value for
+# every application belong here: Referrer-Policy, X-Frame-Options and Content-Security-Policy
+# differ between applications, and stay in their own configuration (nginx.conf of anthos-app,
+# Helmet in anthos-api).
+#
+# Cross-Origin-Resource-Policy must never be set here: anthos-api answers "cross-origin", so
+# that the web application, served from another origin, can play its music files and show their
+# covers. With "same-origin", the browser would refuse them.
+
+http:
+  middlewares:
+    security-headers:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        contentTypeNosniff: true
+
+        # An empty value removes the header: there is no need to tell which software answers
+        customResponseHeaders:
+          Server: ""
+          X-Powered-By: ""
