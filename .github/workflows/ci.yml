@@ -1,6 +1,7 @@
 # CI of a "gitflow only" project: the gitflow without build nor release.
 #
-#   Pull request           →  gitflow checks (branch flow, commit messages)
+#   Pull request           →  gitflow checks (branch flow, commit messages) + auto-merge,
+#                             except for the release pull request towards main
 #   Button (Run workflow)  →  on dev only: branch release/v1.0.0 and its pull request towards main
 #   Merge on main          →  back-merge pull request main → dev, with auto-merge
 #
@@ -23,6 +24,14 @@ jobs:
   ci:
     if: github.event_name == 'pull_request'
     uses: FloRobart/github-ci/.github/workflows/gitflow-checks.yml@main
+
+  auto-merge:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: write       # merge of the pull request
+      pull-requests: write  # auto-merge of the pull request
+    uses: FloRobart/github-ci/.github/workflows/gitflow-auto-merge.yml@main
+    secrets: inherit
 
   release-branch:
     if: github.event_name == 'workflow_dispatch'
