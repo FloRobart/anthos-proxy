@@ -32,7 +32,7 @@ http:
         accessLogs: false
 
     anthos-app:
-      rule: "Host(`anthos.florobart.fr`)"
+      rule: "Host(`app.anthos.florobart.fr`)"
       entryPoints:
         - websecure
       service: anthos-app
