@@ -41,7 +41,7 @@ anthos-proxy/
 
 | Domaine | Service |
 |---|---|
-| `anthos.florobart.fr` | `anthos-app`, port 8080 |
+| `app.anthos.florobart.fr` | `anthos-app`, port 8080 |
 | `api.anthos.florobart.fr` | `anthos-api`, port 80 |
 
 Les deux domaines doivent pointer vers le serveur (enregistrements `A`, et `AAAA` si le serveur a une adresse IPv6) avant le premier démarrage : Let's Encrypt vérifie chaque domaine en HTTP avant de délivrer son certificat.
